@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(entities = [NoteEntity::class], version = 1, exportSchema = false)
+@TypeConverters(VectorConvertors::class)
 abstract class SmartNoteDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
 

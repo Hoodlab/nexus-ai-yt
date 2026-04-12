@@ -6,6 +6,7 @@ import com.hoods.nexusai.domain.repository.NoteRepository
 import com.hoods.nexusai.domain.usecases.*
 import com.hoods.nexusai.data.repository.NoteRepositoryImpl
 import com.hoods.nexusai.data.local.room.SmartNoteDatabase
+import com.hoods.nexusai.data.remote.embeddings.GeminiTextEmbedder
 import com.hoods.nexusai.ui.NoteViewModel
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -29,6 +30,7 @@ val networkModule = module {
             }
         }
     }
+    factory { GeminiTextEmbedder(httpClient = get(), apiKey = K.apiKey) }
 
 }
 
@@ -36,7 +38,8 @@ val appModule = module {
     single<NoteRepository> {
         NoteRepositoryImpl(
             noteDao = get(),
-            systemActionDataSource = get()
+            systemActionDataSource = get(),
+            embedder = get()
         )
     }
 

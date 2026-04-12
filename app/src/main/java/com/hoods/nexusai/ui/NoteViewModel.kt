@@ -44,7 +44,6 @@ class NoteViewModel(
     fun searchNotesFast(query: String) {
         viewModelScope.launch {
             _isLoading.value = true
-            // TODO: In the video, we will wire up the semantic search logic here
             if (query.isBlank()) {
                 _notesState.value = getNotesUseCase()
             } else {
@@ -58,9 +57,17 @@ class NoteViewModel(
         if (command.isBlank()) return
         
         viewModelScope.launch {
-            // TODO: Live-wire the Agent loop here during the recording
+
             _isAgentVisible.value = true
             _agentState.value = "Thinking..."
+            try {
+                executeAgentCommandUseCase(command).collect {response ->
+                    _agentState.value = response
+                    _notesState.value = getNotesUseCase()
+                }
+            }catch (e: Exception){
+                _agentState.value = "Error: ${e.message}"
+            }
         }
     }
 
@@ -79,6 +86,7 @@ class NoteViewModel(
                 loadAllNotes() 
             } catch (e: Exception) {
                 // handle error
+                e.printStackTrace()
             } finally {
                 _isLoading.value = false
             }
